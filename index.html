@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Golden Hour</title>
+<title>Golden Era</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Nunito+Sans:wght@400;500;600;700&display=swap');
 
@@ -374,7 +374,7 @@
 <div class="wrap">
   <header>
     <div class="date-label" id="dateLabel">Tonight</div>
-    <h1>Golden <em>Hour</em></h1>
+    <h1>Golden <em>Era</em></h1>
     <div class="subtitle">Daily Check-In</div>
   </header>
 
@@ -481,6 +481,41 @@
 <div class="toast" id="toast"></div>
 
 <script>
+// Storage layer: uses the browser's own localStorage so saving works
+// reliably on a hosted web page / home-screen app (iPhone included).
+// Falls back to the artifact's window.storage when previewing in Claude.
+(function(){
+  const hasLocal = (() => {
+    try { localStorage.setItem('__t','1'); localStorage.removeItem('__t'); return true; }
+    catch(e){ return false; }
+  })();
+  if (hasLocal) {
+    window.storage = {
+      async set(key, value){ localStorage.setItem(key, value); return {key, value}; },
+      async get(key){ const v = localStorage.getItem(key); return v===null ? null : {key, value:v}; },
+      async delete(key){ localStorage.removeItem(key); return {key, deleted:true}; },
+      async list(prefix){
+        const keys = [];
+        for (let i=0;i<localStorage.length;i++){
+          const k = localStorage.key(i);
+          if (!prefix || k.startsWith(prefix)) keys.push(k);
+        }
+        return {keys, prefix};
+      }
+    };
+  }
+  // if no localStorage AND no existing window.storage, create a memory fallback
+  if (!window.storage) {
+    const mem = {};
+    window.storage = {
+      async set(k,v){ mem[k]=v; return {key:k,value:v}; },
+      async get(k){ return mem[k]===undefined?null:{key:k,value:mem[k]}; },
+      async delete(k){ delete mem[k]; return {key:k,deleted:true}; },
+      async list(p){ return {keys:Object.keys(mem).filter(k=>!p||k.startsWith(p)), prefix:p}; }
+    };
+  }
+})();
+
 const SYMPTOMS = ['Hot flashes','Night sweats','Headache','Anxiety','Irritability','Brain fog','Joint aches','Cramps','Breast tenderness','Nausea','Dizziness','Low libido'];
 
 let state = resetState();
