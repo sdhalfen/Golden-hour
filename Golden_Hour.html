@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Golden Hour</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Nunito+Sans:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg: #f4ede4;
+    --card: #fbf7f1;
+    --ink: #3a322c;
+    --soft: #8a7d70;
+    --accent: #c0775e;
+    --accent-deep: #a45d47;
+    --sage: #8a9a7e;
+    --line: #e4d8c8;
+    --shadow: rgba(120, 95, 75, 0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Nunito Sans', sans-serif;
+    background: var(--bg);
+    background-image: radial-gradient(circle at 20% 10%, rgba(192,119,94,0.07), transparent 45%),
+                      radial-gradient(circle at 85% 90%, rgba(138,154,126,0.08), transparent 45%);
+    color: var(--ink);
+    line-height: 1.55;
+    padding: 0 0 60px;
+    min-height: 100vh;
+  }
+
+  .wrap { max-width: 540px; margin: 0 auto; padding: 0 20px; }
+
+  header {
+    padding: 38px 0 22px;
+    text-align: center;
+  }
+  header .date-label {
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent-deep);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  header h1 {
+    font-family: 'Dancing Script', cursive;
+    font-weight: 700;
+    font-size: 2.4rem;
+    line-height: 1.1;
+    letter-spacing: 0;
+  }
+  header h1 em { font-style: normal; color: var(--accent); }
+  header .subtitle {
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 0.82rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--soft);
+    font-weight: 600;
+    margin-top: 8px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 22px;
+    background: var(--card);
+    padding: 6px;
+    border-radius: 16px;
+    box-shadow: 0 2px 10px var(--shadow);
+  }
+  .tab {
+    flex: 1;
+    padding: 11px;
+    border: none;
+    background: transparent;
+    border-radius: 11px;
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--soft);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab.active { background: var(--accent); color: #fff; box-shadow: 0 3px 8px rgba(164,93,71,0.3); }
+
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 3px 16px var(--shadow);
+    border: 1px solid var(--line);
+  }
+
+  .field { margin-bottom: 22px; }
+  .field:last-child { margin-bottom: 0; }
+  .field > label {
+    display: block;
+    font-family: 'Fraunces', serif;
+    font-size: 1.12rem;
+    font-weight: 500;
+    margin-bottom: 12px;
+  }
+  .hint { font-size: 0.82rem; color: var(--soft); font-weight: 400; font-family: 'Nunito Sans'; }
+
+  /* progesterone toggle */
+  .prog-toggle { display: flex; gap: 10px; }
+  .prog-toggle button {
+    flex: 1;
+    padding: 14px 8px;
+    border: 1.5px solid var(--line);
+    background: #fff;
+    border-radius: 13px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--soft);
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .prog-toggle button.sel {
+    border-color: var(--sage);
+    background: var(--sage);
+    color: #fff;
+    box-shadow: 0 3px 8px rgba(138,154,126,0.3);
+  }
+
+  /* scale rows */
+  .scale { display: flex; gap: 7px; }
+  .scale button {
+    flex: 1;
+    aspect-ratio: 1;
+    border: 1.5px solid var(--line);
+    background: #fff;
+    border-radius: 12px;
+    font-size: 1.3rem;
+    cursor: pointer;
+    transition: all 0.16s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .scale button.sel { border-color: var(--accent); background: #fdeee7; transform: scale(1.06); }
+  .scale-labels { display: flex; justify-content: space-between; margin-top: 6px; font-size: 0.72rem; color: var(--soft); }
+
+  /* yes/no */
+  .yn { display: flex; gap: 10px; }
+  .yn button {
+    flex: 1;
+    padding: 13px;
+    border: 1.5px solid var(--line);
+    background: #fff;
+    border-radius: 13px;
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--soft);
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .yn button.sel-yes { border-color: var(--accent); background: #fdeee7; color: var(--accent-deep); }
+  .yn button.sel-no { border-color: var(--sage); background: #eef1ea; color: #5f6e54; }
+
+  /* symptom chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips button {
+    padding: 9px 15px;
+    border: 1.5px solid var(--line);
+    background: #fff;
+    border-radius: 30px;
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--soft);
+    cursor: pointer;
+    transition: all 0.16s;
+  }
+  .chips button.sel { border-color: var(--accent); background: var(--accent); color: #fff; }
+
+  textarea {
+    width: 100%;
+    min-height: 90px;
+    border: 1.5px solid var(--line);
+    border-radius: 13px;
+    padding: 13px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: #fff;
+    resize: vertical;
+  }
+  textarea:focus { outline: none; border-color: var(--accent); }
+
+  .save-btn {
+    width: 100%;
+    padding: 17px;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 16px;
+    font-family: 'Fraunces', serif;
+    font-size: 1.15rem;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(164,93,71,0.32);
+    transition: all 0.2s;
+  }
+  .save-btn:active { transform: scale(0.98); }
+  .save-btn.done { background: var(--sage); box-shadow: 0 4px 14px rgba(138,154,126,0.32); }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--ink);
+    color: #fff;
+    padding: 13px 24px;
+    border-radius: 30px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    opacity: 0;
+    transition: all 0.35s;
+    z-index: 50;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  /* history */
+  .hidden { display: none; }
+  .hist-controls { display: flex; gap: 10px; margin-bottom: 18px; }
+  .hist-controls button {
+    flex: 1;
+    padding: 12px;
+    border: 1.5px solid var(--line);
+    background: var(--card);
+    border-radius: 13px;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: var(--accent-deep);
+    cursor: pointer;
+  }
+  .entry {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 10px var(--shadow);
+    border: 1px solid var(--line);
+  }
+  .entry-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+  .entry-date { font-family: 'Fraunces', serif; font-size: 1.1rem; font-weight: 500; }
+  .entry-prog { font-size: 0.74rem; font-weight: 700; padding: 3px 10px; border-radius: 20px; letter-spacing: 0.04em; }
+  .entry-prog.on { background: var(--sage); color: #fff; }
+  .entry-prog.off { background: var(--line); color: var(--soft); }
+  .entry-row { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.86rem; margin-bottom: 8px; }
+  .entry-row span b { color: var(--soft); font-weight: 600; }
+  .entry-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .entry-chips em { font-style: normal; font-size: 0.76rem; background: #fdeee7; color: var(--accent-deep); padding: 3px 10px; border-radius: 20px; font-weight: 600; }
+  .entry-note { font-size: 0.88rem; color: var(--soft); font-style: italic; margin-top: 8px; padding-top: 10px; border-top: 1px dashed var(--line); }
+  .entry-del { font-size: 0.76rem; color: #b88; background: none; border: none; cursor: pointer; margin-top: 8px; font-family: inherit; }
+  .empty { text-align: center; color: var(--soft); padding: 40px 20px; font-style: italic; }
+
+  .editing-banner {
+    background: #fdeee7;
+    border: 1px solid var(--accent);
+    color: var(--accent-deep);
+    padding: 11px 16px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+
+  /* calendar */
+  .cal-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .cal-nav button {
+    width: 44px; height: 44px;
+    border: 1.5px solid var(--line);
+    background: var(--card);
+    border-radius: 12px;
+    font-size: 1.5rem;
+    color: var(--accent-deep);
+    cursor: pointer;
+    line-height: 1;
+  }
+  #calMonthLabel {
+    font-family: 'Fraunces', serif;
+    font-size: 1.3rem;
+    font-weight: 500;
+  }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    background: var(--card);
+    padding: 14px;
+    border-radius: 18px;
+    box-shadow: 0 3px 16px var(--shadow);
+    border: 1px solid var(--line);
+  }
+  .cal-dow {
+    text-align: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--soft);
+    letter-spacing: 0.05em;
+    padding-bottom: 4px;
+  }
+  .cal-cell {
+    aspect-ratio: 1;
+    border: none;
+    background: transparent;
+    border-radius: 11px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: all 0.15s;
+  }
+  .cal-cell.empty-cell { cursor: default; }
+  .cal-cell.done { background: #fdeee7; color: var(--accent-deep); }
+  .cal-cell.done::after {
+    content: '';
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-top: 2px;
+  }
+  .cal-cell.today { box-shadow: inset 0 0 0 2px var(--sage); }
+  .cal-cell.future { color: #cbbfae; cursor: default; }
+  .cal-cell:not(.future):not(.empty-cell):active { transform: scale(0.92); }
+  .cal-legend {
+    display: flex;
+    gap: 22px;
+    justify-content: center;
+    margin-top: 16px;
+    font-size: 0.82rem;
+    color: var(--soft);
+  }
+  .cal-legend span { display: flex; align-items: center; gap: 7px; }
+  .cal-legend i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  .dot-done { background: var(--accent); }
+  .dot-today { background: transparent; box-shadow: inset 0 0 0 2px var(--sage); }
+  .cal-tip {
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--soft);
+    margin-top: 16px;
+    font-style: italic;
+    padding: 0 10px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="date-label" id="dateLabel">Tonight</div>
+    <h1>Golden <em>Hour</em></h1>
+    <div class="subtitle">Daily Check-In</div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" id="tabLog" onclick="showLog()">Tonight</button>
+    <button class="tab" id="tabCal" onclick="showCal()">Calendar</button>
+    <button class="tab" id="tabHist" onclick="showHist()">History</button>
+  </div>
+
+  <!-- LOG VIEW -->
+  <div id="logView">
+    <div id="editBanner" class="editing-banner hidden"></div>
+
+    <div class="card">
+      <div class="field">
+        <label>Progesterone today? <span class="hint">(200mg, 14 days/mo)</span></label>
+        <div class="prog-toggle">
+          <button data-prog="on" onclick="setProg('on')">Yes, took it</button>
+          <button data-prog="off" onclick="setProg('off')">Off day</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label>How did you sleep?</label>
+        <div class="scale" id="sleepScale"></div>
+        <div class="scale-labels"><span>Rough</span><span>Great</span></div>
+      </div>
+
+      <div class="field">
+        <label>Mood &amp; emotions</label>
+        <div class="scale" id="moodScale"></div>
+        <div class="scale-labels"><span>Low</span><span>Bright</span></div>
+      </div>
+
+      <div class="field">
+        <label>Energy level</label>
+        <div class="scale" id="energyScale"></div>
+        <div class="scale-labels"><span>Drained</span><span>Energized</span></div>
+      </div>
+
+      <div class="field">
+        <label>Stress level</label>
+        <div class="scale" id="stressScale"></div>
+        <div class="scale-labels"><span>Calm</span><span>Very stressed</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label>Do you have your period today?</label>
+        <div class="yn" id="periodYN"></div>
+      </div>
+      <div class="field">
+        <label>Bloated today?</label>
+        <div class="yn" id="bloatYN"></div>
+      </div>
+      <div class="field">
+        <label>Anything else going on? <span class="hint">(tap all that apply)</span></label>
+        <div class="chips" id="symptomChips"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label>What did you eat? <span class="hint">(rough notes are fine)</span></label>
+        <textarea id="foodNote" placeholder="Coffee, salad for lunch, pasta..."></textarea>
+      </div>
+      <div class="field">
+        <label>Anything on your mind?</label>
+        <textarea id="generalNote" placeholder="How the day felt, what you noticed..."></textarea>
+      </div>
+    </div>
+
+    <button class="save-btn" id="saveBtn" onclick="saveEntry()">Save tonight's check-in</button>
+  </div>
+
+  <!-- CALENDAR VIEW -->
+  <div id="calView" class="hidden">
+    <div class="cal-nav">
+      <button onclick="calMove(-1)">‹</button>
+      <span id="calMonthLabel"></span>
+      <button onclick="calMove(1)">›</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-legend">
+      <span><i class="dot-done"></i> Reported</span>
+      <span><i class="dot-today"></i> Today</span>
+    </div>
+    <p class="cal-tip">Tap any reported day to edit it. Tap a past empty day to add a missed check-in.</p>
+  </div>
+
+  <!-- HISTORY VIEW -->
+  <div id="histView" class="hidden">
+    <div class="hist-controls">
+      <button onclick="exportData()">⬇ Export for doctor</button>
+      <button onclick="exportCSV()">⬇ Export spreadsheet</button>
+    </div>
+    <div id="histList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SYMPTOMS = ['Hot flashes','Night sweats','Headache','Anxiety','Irritability','Brain fog','Joint aches','Cramps','Breast tenderness','Nausea','Dizziness','Low libido'];
+
+let state = resetState();
+let editingDate = null;
+
+function resetState() {
+  return { prog:null, sleep:null, mood:null, energy:null, stress:null, period:null, bloat:null, symptoms:[], food:'', note:'' };
+}
+
+function todayKey(d) {
+  const dt = d || new Date();
+  return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+}
+function prettyDate(key) {
+  const [y,m,d] = key.split('-');
+  const dt = new Date(y, m-1, d);
+  return dt.toLocaleDateString(undefined, {weekday:'long', month:'long', day:'numeric'});
+}
+
+// build scale buttons
+const FACES = ['😣','😕','😐','🙂','😄'];
+const STRESS_FACES = ['😌','🙂','😐','😟','😫'];
+function buildScale(id, key, faces) {
+  const f = faces || FACES;
+  const el = document.getElementById(id);
+  el.innerHTML = '';
+  f.forEach((face,i) => {
+    const b = document.createElement('button');
+    b.textContent = face;
+    b.dataset.faces = faces ? 'stress' : 'default';
+    b.onclick = () => { state[key] = i+1; renderScale(id, key, faces); };
+    el.appendChild(b);
+  });
+}
+function renderScale(id, key, faces) {
+  const el = document.getElementById(id);
+  [...el.children].forEach((b,i) => b.classList.toggle('sel', state[key] === i+1));
+}
+
+function buildYN(elId, key) {
+  const el = document.getElementById(elId);
+  el.innerHTML = '';
+  [['Yes','yes'],['No','no']].forEach(([lab,val]) => {
+    const b = document.createElement('button');
+    b.textContent = lab;
+    b.onclick = () => { state[key] = val; renderYN(elId, key); };
+    el.appendChild(b);
+  });
+}
+function renderYN(elId, key) {
+  const el = document.getElementById(elId);
+  el.children[0].className = state[key]==='yes' ? 'sel-yes' : '';
+  el.children[1].className = state[key]==='no' ? 'sel-no' : '';
+}
+
+function buildChips() {
+  const el = document.getElementById('symptomChips');
+  el.innerHTML = '';
+  SYMPTOMS.forEach(s => {
+    const b = document.createElement('button');
+    b.textContent = s;
+    b.onclick = () => {
+      const i = state.symptoms.indexOf(s);
+      if (i>=0) state.symptoms.splice(i,1); else state.symptoms.push(s);
+      renderChips();
+    };
+    el.appendChild(b);
+  });
+}
+function renderChips() {
+  const el = document.getElementById('symptomChips');
+  [...el.children].forEach(b => b.classList.toggle('sel', state.symptoms.includes(b.textContent)));
+}
+
+function setProg(v) {
+  state.prog = v;
+  document.querySelectorAll('[data-prog]').forEach(b => b.classList.toggle('sel', b.dataset.prog===v));
+}
+
+function renderAll() {
+  setProg(state.prog);
+  renderScale('sleepScale','sleep');
+  renderScale('moodScale','mood');
+  renderScale('energyScale','energy');
+  renderScale('stressScale','stress', STRESS_FACES);
+  renderYN('periodYN','period');
+  renderYN('bloatYN','bloat');
+  renderChips();
+  document.getElementById('foodNote').value = state.food || '';
+  document.getElementById('generalNote').value = state.note || '';
+}
+
+async function saveEntry() {
+  state.food = document.getElementById('foodNote').value;
+  state.note = document.getElementById('generalNote').value;
+  const key = editingDate || todayKey();
+  const entry = {...state, savedAt: new Date().toISOString()};
+  try {
+    await window.storage.set('entry:'+key, JSON.stringify(entry));
+    const btn = document.getElementById('saveBtn');
+    btn.textContent = '✓ Saved';
+    btn.classList.add('done');
+    showToast(editingDate ? 'Entry updated' : 'Saved. Rest well 🌙');
+    setTimeout(() => { btn.textContent = "Save tonight's check-in"; btn.classList.remove('done'); }, 2000);
+    if (editingDate) { editingDate = null; document.getElementById('editBanner').classList.add('hidden'); }
+  } catch(e) {
+    showToast('Could not save, try again');
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function showLog() {
+  document.getElementById('logView').classList.remove('hidden');
+  document.getElementById('calView').classList.add('hidden');
+  document.getElementById('histView').classList.add('hidden');
+  document.getElementById('tabLog').classList.add('active');
+  document.getElementById('tabCal').classList.remove('active');
+  document.getElementById('tabHist').classList.remove('active');
+}
+
+let calYear, calMonth; // currently viewed month
+async function showCal() {
+  document.getElementById('logView').classList.add('hidden');
+  document.getElementById('calView').classList.remove('hidden');
+  document.getElementById('histView').classList.add('hidden');
+  document.getElementById('tabCal').classList.add('active');
+  document.getElementById('tabLog').classList.remove('active');
+  document.getElementById('tabHist').classList.remove('active');
+  if (calYear === undefined) {
+    const now = new Date();
+    calYear = now.getFullYear();
+    calMonth = now.getMonth();
+  }
+  await renderCal();
+}
+
+function calMove(dir) {
+  calMonth += dir;
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  renderCal();
+}
+
+async function renderCal() {
+  const list = await loadEntries();
+  const reported = new Set(list.map(e => e.key));
+  const monthName = new Date(calYear, calMonth, 1).toLocaleDateString(undefined, {month:'long', year:'numeric'});
+  document.getElementById('calMonthLabel').textContent = monthName;
+
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+  ['S','M','T','W','T','F','S'].forEach(d => {
+    const h = document.createElement('div');
+    h.className = 'cal-dow';
+    h.textContent = d;
+    grid.appendChild(h);
+  });
+
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  const todayK = todayKey();
+
+  for (let i=0; i<firstDay; i++) {
+    const blank = document.createElement('div');
+    blank.className = 'cal-cell empty-cell';
+    grid.appendChild(blank);
+  }
+
+  for (let d=1; d<=daysInMonth; d++) {
+    const key = calYear+'-'+String(calMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    const cell = document.createElement('button');
+    cell.className = 'cal-cell';
+    cell.textContent = d;
+    const isFuture = key > todayK;
+    if (reported.has(key)) cell.classList.add('done');
+    if (key === todayK) cell.classList.add('today');
+    if (isFuture) cell.classList.add('future');
+    if (!isFuture) cell.onclick = () => openDate(key);
+    grid.appendChild(cell);
+  }
+}
+
+async function openDate(key) {
+  state = resetState();
+  try {
+    const r = await window.storage.get('entry:'+key);
+    if (r && r.value) state = {...resetState(), ...JSON.parse(r.value)};
+  } catch(e){}
+  editingDate = key;
+  const banner = document.getElementById('editBanner');
+  const exists = (state.savedAt !== undefined);
+  banner.textContent = (exists ? 'Editing ' : 'Adding entry for ') + prettyDate(key);
+  banner.classList.remove('hidden');
+  renderAll();
+  showLog();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function showHist() {
+  document.getElementById('logView').classList.add('hidden');
+  document.getElementById('calView').classList.add('hidden');
+  document.getElementById('histView').classList.remove('hidden');
+  document.getElementById('tabHist').classList.add('active');
+  document.getElementById('tabLog').classList.remove('active');
+  document.getElementById('tabCal').classList.remove('active');
+  renderHist();
+}
+
+async function loadEntries() {
+  let list = [];
+  try {
+    const res = await window.storage.list('entry:');
+    if (res && res.keys) {
+      for (const k of res.keys) {
+        try {
+          const r = await window.storage.get(k);
+          if (r && r.value) list.push({key: k.replace('entry:',''), data: JSON.parse(r.value)});
+        } catch(e){}
+      }
+    }
+  } catch(e){}
+  list.sort((a,b) => b.key.localeCompare(a.key));
+  return list;
+}
+
+async function renderHist() {
+  const list = await loadEntries();
+  const el = document.getElementById('histList');
+  if (!list.length) {
+    el.innerHTML = '<div class="empty">No check-ins yet. Your first one will show up here.</div>';
+    return;
+  }
+  el.innerHTML = list.map(({key,data}) => {
+    const sym = (data.symptoms||[]).map(s => '<em>'+s+'</em>').join('');
+    return `<div class="entry">
+      <div class="entry-head">
+        <span class="entry-date">${prettyDate(key)}</span>
+        ${data.prog ? '<span class="entry-prog '+data.prog+'">'+(data.prog==='on'?'PROGESTERONE':'OFF DAY')+'</span>' : ''}
+      </div>
+      <div class="entry-row">
+        ${data.sleep?'<span><b>Sleep</b> '+FACES[data.sleep-1]+'</span>':''}
+        ${data.mood?'<span><b>Mood</b> '+FACES[data.mood-1]+'</span>':''}
+        ${data.energy?'<span><b>Energy</b> '+FACES[data.energy-1]+'</span>':''}
+        ${data.stress?'<span><b>Stress</b> '+STRESS_FACES[data.stress-1]+'</span>':''}
+        ${data.period==='yes'?'<span><b>Period</b> Yes</span>':''}
+        ${data.bloat?'<span><b>Bloated</b> '+(data.bloat==='yes'?'Yes':'No')+'</span>':''}
+      </div>
+      ${sym?'<div class="entry-chips">'+sym+'</div>':''}
+      ${data.food?'<div class="entry-note">🍽 '+escapeHtml(data.food)+'</div>':''}
+      ${data.note?'<div class="entry-note">📝 '+escapeHtml(data.note)+'</div>':''}
+      <button class="entry-del" onclick="editEntry('${key}')">Edit</button>
+      &nbsp;·&nbsp;
+      <button class="entry-del" onclick="deleteEntry('${key}')">Delete</button>
+    </div>`;
+  }).join('');
+}
+
+function escapeHtml(s){ return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+async function editEntry(key) {
+  try {
+    const r = await window.storage.get('entry:'+key);
+    if (r && r.value) {
+      state = {...resetState(), ...JSON.parse(r.value)};
+      editingDate = key;
+      const banner = document.getElementById('editBanner');
+      banner.textContent = 'Editing ' + prettyDate(key);
+      banner.classList.remove('hidden');
+      renderAll();
+      showLog();
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+  } catch(e){ showToast('Could not load entry'); }
+}
+
+async function deleteEntry(key) {
+  if (!confirm('Delete the check-in for '+prettyDate(key)+'?')) return;
+  try {
+    await window.storage.delete('entry:'+key);
+    await renderHist();
+    showToast('Deleted');
+  } catch(e){ showToast('Could not delete'); }
+}
+
+async function exportData() {
+  const list = await loadEntries();
+  if (!list.length) { showToast('Nothing to export yet'); return; }
+  let txt = 'PERIMENOPAUSE DAILY CHECK-IN LOG\nExported ' + new Date().toLocaleDateString() + '\n' + '='.repeat(40) + '\n\n';
+  list.slice().reverse().forEach(({key,data}) => {
+    txt += prettyDate(key) + '\n';
+    txt += 'Progesterone: ' + (data.prog==='on'?'Yes (took it)':data.prog==='off'?'Off day':'—') + '\n';
+    txt += 'Sleep: ' + (data.sleep?data.sleep+'/5':'—') + '  |  Mood: ' + (data.mood?data.mood+'/5':'—') + '  |  Energy: ' + (data.energy?data.energy+'/5':'—') + '  |  Stress: ' + (data.stress?data.stress+'/5':'—') + '\n';
+    txt += 'Period: ' + (data.period||'—') + '   Bloated: ' + (data.bloat||'—') + '\n';
+    if (data.symptoms && data.symptoms.length) txt += 'Symptoms: ' + data.symptoms.join(', ') + '\n';
+    if (data.food) txt += 'Food: ' + data.food + '\n';
+    if (data.note) txt += 'Notes: ' + data.note + '\n';
+    txt += '\n' + '-'.repeat(40) + '\n\n';
+  });
+  download(txt, 'checkin-log-'+todayKey()+'.txt', 'text/plain');
+  showToast('Exported');
+}
+
+async function exportCSV() {
+  const list = await loadEntries();
+  if (!list.length) { showToast('Nothing to export yet'); return; }
+  let rows = [['Date','Progesterone','Sleep(1-5)','Mood(1-5)','Energy(1-5)','Stress(1-5)','Period','Bloated','Symptoms','Food','Notes']];
+  list.slice().reverse().forEach(({key,data}) => {
+    rows.push([
+      key,
+      data.prog==='on'?'Yes':data.prog==='off'?'Off':'',
+      data.sleep||'', data.mood||'', data.energy||'', data.stress||'',
+      data.period||'',
+      data.bloat||'',
+      (data.symptoms||[]).join('; '),
+      (data.food||'').replace(/\n/g,' '),
+      (data.note||'').replace(/\n/g,' ')
+    ]);
+  });
+  const csv = rows.map(r => r.map(c => '"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+  download(csv, 'checkin-log-'+todayKey()+'.csv', 'text/csv');
+  showToast('Exported');
+}
+
+function download(content, filename, type) {
+  const blob = new Blob([content], {type});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
+
+// init
+document.getElementById('dateLabel').textContent = prettyDate(todayKey());
+buildScale('sleepScale','sleep');
+buildScale('moodScale','mood');
+buildScale('energyScale','energy');
+buildScale('stressScale','stress', STRESS_FACES);
+buildYN('periodYN','period');
+buildYN('bloatYN','bloat');
+buildChips();
+
+// preload today's entry if it exists
+(async () => {
+  try {
+    const r = await window.storage.get('entry:'+todayKey());
+    if (r && r.value) {
+      state = {...resetState(), ...JSON.parse(r.value)};
+      renderAll();
+      showToast("Tonight's entry loaded, edit anytime");
+    }
+  } catch(e){}
+})();
+</script>
+</body>
+</html>
